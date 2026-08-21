@@ -4,13 +4,12 @@ const cors = require("cors");
 const path = require("path");
 
 const app = express();
-const PORT = process.env.PRT || 3000;
+// Fixed PORT for Render deployment
+const PORT = process.env.PORT || 3000;
 
 // ---------- Database setup ----------
-// Uses Node's built-in SQLite (node:sqlite) — no native compilation needed.
 const db = new DatabaseSync(path.join(__dirname, "requests.db"));
 
-// UPDATE: Changed 'email' to 'password'
 db.exec(`
   CREATE TABLE IF NOT EXISTS requests (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -28,16 +27,19 @@ app.use(express.static(path.join(__dirname, "public")));
 
 // ---------- Routes ----------
 
-// Save a new request (username + password + package)
+// Main Home Route (Fixes "Cannot GET /" error by serving admin.html)
+app.get("/", (req, res) => {
+  res.sendFile(path.join(__dirname, "public", "admin.html"));
+});
+
+// Save a new request
 app.post("/api/requests", (req, res) => {
-  // UPDATE: Extract password instead of email
   const { username, password, package: pkg } = req.body;
 
   if (!username || typeof username !== "string" || !username.trim()) {
     return res.status(400).json({ error: "Username is required." });
   }
   
-  // UPDATE: Validation for password (email validation removed)
   if (!password || typeof password !== "string" || !password.trim()) {
     return res.status(400).json({ error: "Password is required." });
   }
@@ -50,7 +52,6 @@ app.post("/api/requests", (req, res) => {
   const cleanPassword = password.trim().slice(0, 100);
   const cleanPackage = pkg.trim().slice(0, 50);
 
-  // UPDATE: Insert into password column
   const stmt = db.prepare(
     "INSERT INTO requests (username, password, package) VALUES (?, ?, ?)"
   );
@@ -59,12 +60,12 @@ app.post("/api/requests", (req, res) => {
   res.status(201).json({
     id: info.lastInsertRowid,
     username: cleanUsername,
-    password: cleanPassword, // UPDATE: Return password in response
+    password: cleanPassword,
     package: cleanPackage,
   });
 });
 
-// List all saved requests (for practice/admin viewing)
+// List all saved requests
 app.get("/api/requests", (req, res) => {
   const rows = db
     .prepare("SELECT * FROM requests ORDER BY created_at DESC")
@@ -97,5 +98,3 @@ app.delete("/api/requests/:id", (req, res) => {
 app.listen(PORT, () => {
   console.log(`Server running at http://localhost:${PORT}`);
 });
-
-app.use(express.static('public'));
