@@ -1,0 +1,17 @@
+{
+  "name": "asadboost-backend",
+  "version": "1.0.0",
+  "description": "Practice project - Node.js + Express + SQLite backend (no password collection)",
+  "main": "server.js",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^4.19.2",
+    "sqlite3": "^6.0.1"
+  }
+}

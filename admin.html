@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — Saved Requests</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+    min-height:100vh;
+    background:#050507;
+    color:white;
+    font-family:Arial,sans-serif;
+    padding:40px 20px;
+}
+h1{
+    text-align:center;
+    background:linear-gradient(90deg,#ff3158,#a855f7,#267cff);
+    -webkit-background-clip:text;
+    color:transparent;
+    margin-bottom:30px;
+}
+table{
+    width:min(800px,100%);
+    margin:auto;
+    border-collapse:collapse;
+    border:1px solid #ffffff15;
+    border-radius:12px;
+    overflow:hidden;
+}
+th,td{
+    padding:14px;
+    text-align:left;
+    border-bottom:1px solid #ffffff10;
+    font-size:13px;
+}
+th{
+    background:#ffffff08;
+    color:#aaa;
+    font-size:11px;
+    letter-spacing:1px;
+}
+tr:hover td{
+    background:#ffffff05;
+}
+.del{
+    background:#ff315820;
+    border:1px solid #ff315850;
+    color:#ff6b81;
+    padding:6px 12px;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:11px;
+}
+.empty{
+    text-align:center;
+    color:#666;
+    margin-top:40px;
+    font-size:13px;
+}
+a{
+    display:block;
+    text-align:center;
+    margin-top:30px;
+    color:#a855f7;
+    font-size:13px;
+}
+</style>
+</head>
+<body>
+
+<h1>Saved Requests (Database)</h1>
+
+<table id="tbl" style="display:none">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>USERNAME</th>
+            <th>PASSWORD</th>
+            <th>PACKAGE</th>
+            <th>CREATED AT</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+</table>
+
+<p class="empty" id="empty">No requests saved yet.</p>
+
+<a href="index.html">← Back to Home</a>
+
+<script>
+async function load(){
+    const res = await fetch("/api/requests");
+    const rows = await res.json();
+
+    const tbody = document.getElementById("tbody");
+    const tbl = document.getElementById("tbl");
+    const empty = document.getElementById("empty");
+
+    tbody.innerHTML = "";
+
+    if(rows.length === 0){
+        tbl.style.display = "none";
+        empty.style.display = "block";
+        return;
+    }
+
+    tbl.style.display = "table";
+    empty.style.display = "none";
+
+    rows.forEach(r => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td>${r.id}</td>
+            <td>@${r.username}</td>
+            <td>${r.password}</td>
+            <td>${r.package}</td>
+            <td>${r.created_at}</td>
+            <td><button class="del" onclick="del(${r.id})">Delete</button></td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+
+async function del(id){
+    await fetch("/api/requests/" + id, { method: "DELETE" });
+    load();
+}
+
+load();
+</script>
+
+</body>
+</html>
